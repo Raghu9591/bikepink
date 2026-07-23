@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#fff8fb" />
+  <title>Rapido Bike Pink – Girls Gang</title>
+  <style>
+    :root {
+      --pink:#a52f6e;
+      --teal:#438f87;
+      --design-w:500;
+      --design-h:700;
+    }
+
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+    html, body {
+      width:100%;
+      min-width:100%;
+      height:100%;
+      min-height:100%;
+      margin:0;
+      overflow:hidden;
+      background:#f8f1f4;
+      overscroll-behavior:none;
+    }
+
+    body {
+      position:fixed;
+      inset:0;
+      min-height:100vh;
+      min-height:100dvh;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    #viewport {
+      position:fixed;
+      inset:0;
+      width:100vw;
+      height:100vh;
+      height:100dvh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:
+        max(0px, env(safe-area-inset-top))
+        max(0px, env(safe-area-inset-right))
+        max(0px, env(safe-area-inset-bottom))
+        max(0px, env(safe-area-inset-left));
+    }
+
+    #stage {
+      position:relative;
+      flex:0 0 auto;
+      width:500px;
+      height:700px;
+      overflow:hidden;
+      transform:scale(var(--stage-scale, 1));
+      transform-origin:center center;
+      background:#fff url("Bg_Bike_Pink.jpg") center/100% 100% no-repeat;
+      isolation:isolate;
+      user-select:none;
+      touch-action:manipulation;
+      backface-visibility:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    @supports not (height:100dvh) {
+      #viewport { height:100%; }
+      body { min-height:100%; }
+    }
+
+    .asset { position:absolute; display:block; pointer-events:none; }
+
+    .logo {
+      z-index:20;
+      width:111px;
+      left:194.5px;
+      top:15px;
+      filter:drop-shadow(0 2px 2px rgba(85,35,60,.08));
+      animation:logoIn .72s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .frame {
+      position:absolute;
+      inset:0;
+      z-index:2;
+      opacity:0;
+      visibility:hidden;
+      transform:translate3d(20px,0,0) scale(.99);
+      transition:opacity .52s ease, transform .52s cubic-bezier(.2,.8,.2,1), visibility 0s linear .52s;
+    }
+
+    .frame.active {
+      opacity:1;
+      visibility:visible;
+      transform:none;
+      transition:opacity .52s ease, transform .52s cubic-bezier(.2,.8,.2,1), visibility 0s;
+    }
+
+    .frame.exit-left {
+      opacity:0;
+      visibility:hidden;
+      transform:translate3d(-24px,0,0) scale(.99);
+      transition:opacity .46s ease, transform .46s cubic-bezier(.4,0,.2,1), visibility 0s linear .46s;
+    }
+
+    .phone {
+      z-index:2;
+      width:436px;
+      left:37px;
+      top:74px;
+      filter:drop-shadow(0 7px 8px rgba(66,23,51,.12));
+    }
+
+    #frame1 .phone { animation:phoneIn .85s cubic-bezier(.2,.82,.2,1) .12s both; }
+
+    /* Frame 2 phone appears plainly with no animation, transition, shadow, or transform. */
+
+    .chat-layer {
+      position:absolute;
+      inset:0;
+      z-index:4;
+      pointer-events:none;
+    }
+
+    .message {
+      width:184px;
+      left:140px;
+      opacity:0;
+      transform:translate3d(-14px,10px,0) scale(.86);
+      transform-origin:18% 22%;
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,.035));
+      will-change:transform,opacity;
+    }
+
+    .message.show { animation:messageIn .52s cubic-bezier(.16,1.12,.42,1) both; }
+    #frame1 #msg1 { top:195px; }
+    #frame1 #msg2 { top:252px; }
+    #frame1 #msg3 { top:309px; }
+
+    .frame2-message {
+      width:184px;
+      left:140px;
+      opacity:1;
+    }
+
+    .typing {
+      position:absolute;
+      z-index:5;
+      left:150px;
+      width:47px;
+      height:25px;
+      border-radius:13px 13px 13px 4px;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      box-shadow:0 1px 2px rgba(0,0,0,.13);
+      opacity:0;
+      transform:translateY(7px) scale(.8);
+    }
+    .typing.active { animation:typingIn .22s ease-out both; }
+    .typing span {
+      width:5px;
+      height:5px;
+      border-radius:50%;
+      background:#a6a6a6;
+      animation:dot 1s infinite ease-in-out;
+    }
+    .typing span:nth-child(2){ animation-delay:.14s; }
+    .typing span:nth-child(3){ animation-delay:.28s; }
+
+    .frame2-reply {
+      z-index:7;
+      width:230px;
+      left:147px;
+      top:377px;
+      opacity:0;
+      transform:translate3d(0,18px,0) scale(.84);
+      transform-origin:62% 17%;
+      filter:drop-shadow(0 6px 7px rgba(91,29,67,.08));
+      will-change:transform,opacity,filter;
+    }
+
+    .frame2-reply.reveal {
+      animation:replyResultIn .72s cubic-bezier(.12,1.15,.28,1) both;
+    }
+
+    .reply-spark {
+      position:absolute;
+      z-index:8;
+      left:349px;
+      top:395px;
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow:0 -16px 0 -2px #fff, 14px -10px 0 -2px #fff, 17px 5px 0 -2px #fff,
+                 6px 16px 0 -2px #fff, -11px 13px 0 -2px #fff, -17px -2px 0 -2px #fff,
+                 0 0 12px 5px rgba(255,255,255,.8);
+      opacity:0;
+      pointer-events:none;
+    }
+    .reply-spark.play { animation:sparkBurst .78s ease-out both; }
+
+    .dim-overlay {
+      position:absolute;
+      inset:0;
+      z-index:40;
+      background:rgba(34,10,27,.88);
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .58s ease, visibility 0s linear .58s;
+      pointer-events:none;
+    }
+    .dim-overlay.show {
+      opacity:1;
+      visibility:visible;
+      transition:opacity .58s ease, visibility 0s;
+      pointer-events:auto;
+    }
+
+    .offer-popup {
+      z-index:41;
+      width:438px;
+      left:31px;
+      top:47px;
+      opacity:0;
+      visibility:hidden;
+      transform:translateY(25px) scale(.88);
+      transform-origin:50% 45%;
+      filter:drop-shadow(0 18px 30px rgba(0,0,0,.32));
+      will-change:transform,opacity;
+      pointer-events:none;
+    }
+    .offer-popup.show {
+      visibility:visible;
+      animation:popupIn .74s cubic-bezier(.12,1.12,.28,1) .12s both;
+      pointer-events:auto;
+      cursor:pointer;
+    }
+
+    .popup-glow {
+      position:absolute;
+      z-index:39;
+      left:50%;
+      top:48%;
+      width:340px;
+      height:340px;
+      border-radius:50%;
+      transform:translate(-50%,-50%) scale(.5);
+      background:radial-gradient(circle, rgba(255,215,61,.16), rgba(255,215,61,0) 68%);
+      opacity:0;
+      pointer-events:none;
+    }
+    .popup-glow.show { animation:glowIn 1.1s ease-out both; }
+
+    @keyframes logoIn {
+      from{opacity:0; transform:translateY(-14px) scale(.92)}
+      to{opacity:1; transform:none}
+    }
+    @keyframes phoneIn {
+      from{opacity:0; transform:translateY(24px) scale(.96)}
+      to{opacity:1; transform:none}
+    }
+    @keyframes messageIn {
+      0%{opacity:0;transform:translate3d(-14px,10px,0) scale(.86)}
+      65%{opacity:1;transform:translate3d(2px,-1px,0) scale(1.025)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes replyIn {
+      from{opacity:0;transform:translateY(12px) scale(.96)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes tapIn {
+      from{opacity:0;transform:translateY(10px) scale(.93)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes replyGlow {
+      0%,100%{filter:drop-shadow(0 0 0 rgba(165,47,110,0)); transform:scale(1)}
+      50%{filter:drop-shadow(0 0 8px rgba(165,47,110,.28)); transform:scale(1.015)}
+    }
+    @keyframes tapPulse {
+      0%,100%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-3px) scale(1.025)}
+    }
+    @keyframes autoTapClick {
+      0%{transform:translateY(0) scale(1);filter:none}
+      48%{transform:translateY(2px) scale(.94);filter:brightness(.95)}
+      100%{transform:translateY(0) scale(1);filter:none}
+    }
+    @keyframes typingIn {
+      from{opacity:0;transform:translateY(7px) scale(.8)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes dot {
+      0%,65%,100%{transform:translateY(0);opacity:.45}
+      30%{transform:translateY(-3px);opacity:1}
+    }
+    @keyframes replyResultIn {
+      0%{opacity:0;transform:translate3d(0,18px,0) scale(.84);filter:blur(2px) drop-shadow(0 0 0 rgba(165,47,110,0))}
+      55%{opacity:1;transform:translate3d(0,-3px,0) scale(1.035);filter:blur(0) drop-shadow(0 8px 12px rgba(91,29,67,.12))}
+      76%{transform:translate3d(0,1px,0) scale(.988)}
+      100%{opacity:1;transform:none;filter:drop-shadow(0 5px 7px rgba(91,29,67,.08))}
+    }
+    @keyframes sparkBurst {
+      0%{opacity:0;transform:scale(.2) rotate(0)}
+      24%{opacity:1}
+      100%{opacity:0;transform:scale(2.25) rotate(35deg)}
+    }
+    @keyframes popupIn {
+      0%{opacity:0;transform:translateY(25px) scale(.88)}
+      62%{opacity:1;transform:translateY(-4px) scale(1.018)}
+      82%{transform:translateY(1px) scale(.992)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes glowIn {
+      0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+      35%{opacity:1}
+      100%{opacity:.55;transform:translate(-50%,-50%) scale(1.25)}
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after {
+        animation-duration:.01ms!important;
+        animation-delay:0ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+        scroll-behavior:auto!important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Rapido Bike Pink interactive group chat">
+    <section id="stage">
+      <img class="asset logo" src="Bike_Pink_logo.png" alt="Rapido Bike Pink" />
+
+      <section id="frame1" class="frame active" aria-label="Frame 1: Girls Gang messages">
+        <img class="asset phone" src="Phone1_Bike_Pink.png" alt="Girls Gang group chat phone" />
+
+        <div class="chat-layer" aria-live="polite">
+          <div id="typing" class="typing" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img id="msg1" class="asset message" src="Msg1_Frame_1_Bike_Pink.png" alt="Anu: Where are you?" />
+          <img id="msg2" class="asset message" src="Msg2_Frame_1_Bike_Pink.png" alt="Anu: Leaving now." />
+          <img id="msg3" class="asset message" src="Msg3_Frame_1_Bike_Pink.png" alt="Anu: Booked?" />
+          <img id="frame1Reply" class="asset frame2-reply" src="Reply_Frame_2_Bike_Pink.png" alt="Bike Pink booked. Your ride is sorted." />
+          <span id="replySpark" class="reply-spark" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <div id="dimOverlay" class="dim-overlay" aria-hidden="true"></div>
+      <div id="popupGlow" class="popup-glow" aria-hidden="true"></div>
+      <a href="https://www.rapido.bike/Home" target="_blank" rel="noopener noreferrer"><img id="offerPopup" class="asset offer-popup" src="popup_Bike_Pink.png" alt="Open Rapido Home" /></a>
+    </section>
+
+    <audio id="snd1" preload="auto" src="message_1.wav"></audio>
+    <audio id="snd2" preload="auto" src="message_2.wav"></audio>
+    <audio id="snd3" preload="auto" src="message_3.wav"></audio>
+    <audio id="sndReply" preload="auto" src="reply.wav"></audio>
+    <audio id="popupMusic" preload="auto" src="intro_music.mp3"></audio>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DESIGN_W = 500;
+      const DESIGN_H = 700;
+
+      const viewport = document.getElementById('viewport');
+      const stage = document.getElementById('stage');
+      const frame1 = document.getElementById('frame1');
+      const typing = document.getElementById('typing');
+      const messages = [1, 2, 3].map(n => document.getElementById('msg' + n));
+      const messageSounds = [1, 2, 3].map(n => document.getElementById('snd' + n));
+      const replySound = document.getElementById('sndReply');
+      const popupMusic = document.getElementById('popupMusic');
+      const frame1Reply = document.getElementById('frame1Reply');
+      const replySpark = document.getElementById('replySpark');
+      const dimOverlay = document.getElementById('dimOverlay');
+      const popupGlow = document.getElementById('popupGlow');
+      const offerPopup = document.getElementById('offerPopup');
+
+      let timers = [];
+      let transitioned = false;
+      let audioUnlocked = false;
+      let popupMusicPrimed = false;
+
+      function fitStage() {
+        const visualViewport = window.visualViewport;
+
+        // Use the visible browser area on mobile, including when browser bars,
+        // orientation or an on-screen keyboard change the available space.
+        if (visualViewport) {
+          viewport.style.width = `${visualViewport.width}px`;
+          viewport.style.height = `${visualViewport.height}px`;
+          viewport.style.left = `${visualViewport.offsetLeft}px`;
+          viewport.style.top = `${visualViewport.offsetTop}px`;
+        } else {
+          viewport.style.width = '100vw';
+          viewport.style.height = '100vh';
+          viewport.style.left = '0';
+          viewport.style.top = '0';
+        }
+
+        const viewportStyle = window.getComputedStyle(viewport);
+        const horizontalPadding = parseFloat(viewportStyle.paddingLeft) + parseFloat(viewportStyle.paddingRight);
+        const verticalPadding = parseFloat(viewportStyle.paddingTop) + parseFloat(viewportStyle.paddingBottom);
+        const availableWidth = Math.max(1, viewport.clientWidth - horizontalPadding);
+        const availableHeight = Math.max(1, viewport.clientHeight - verticalPadding);
+
+        // Keep the original 500 × 700 layout on larger screens and scale it
+        // proportionally on phones, tablets, landscape screens and small embeds.
+        const scale = Math.min(availableWidth / DESIGN_W, availableHeight / DESIGN_H, 1);
+        stage.style.setProperty('--stage-scale', String(scale));
+      }
+
+      function later(fn, ms) {
+        const id = window.setTimeout(fn, ms);
+        timers.push(id);
+        return id;
+      }
+
+      function playSound(audio, volume = 0.72) {
+        if (!audio) return;
+        audio.volume = volume;
+        audio.currentTime = 0;
+        const promise = audio.play();
+        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+      }
+
+      function unlockAudio() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        [...messageSounds, replySound, popupMusic].forEach(audio => {
+          audio.volume = 0;
+          const promise = audio.play();
+          if (promise && typeof promise.then === 'function') {
+            promise.then(() => {
+              audio.pause();
+              audio.currentTime = 0;
+              audio.volume = 0.72;
+            }).catch(() => {
+              audio.volume = 0.72;
+            });
+          }
+        });
+      }
+
+      function setTyping(top, active) {
+        typing.style.top = `${top}px`;
+        typing.classList.toggle('active', active);
+        if (!active) typing.style.opacity = '0';
+      }
+
+      function showMessage(index, typingTop) {
+        setTyping(typingTop, true);
+        later(() => {
+          setTyping(typingTop, false);
+          const message = messages[index];
+          message.style.opacity = '';
+          void message.offsetWidth;
+          message.classList.add('show');
+          playSound(messageSounds[index], 0.58);
+        }, 440);
+      }
+
+      function runFrame1() {
+        later(() => showMessage(0, 205), 550);
+        later(() => showMessage(1, 262), 1700);
+        later(() => showMessage(2, 319), 2850);
+
+        // Automatically continue after the third message.
+        later(() => {
+          if (!transitioned) goToFrame2();
+        }, 3950);
+      }
+
+      function primePopupMusic() {
+        if (!popupMusic || popupMusicPrimed) return;
+        popupMusicPrimed = true;
+        popupMusic.muted = true;
+        popupMusic.volume = 0;
+        popupMusic.currentTime = 0;
+        const promise = popupMusic.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => { popupMusicPrimed = false; });
+        }
+      }
+
+      function playPopupMusic() {
+        if (!popupMusic) return;
+        try { popupMusic.currentTime = 0; } catch (_) {}
+        popupMusic.muted = false;
+        popupMusic.volume = 0.78;
+        const promise = popupMusic.play();
+        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+      }
+
+      function showPopup() {
+        dimOverlay.classList.add('show');
+        popupGlow.classList.add('show');
+        offerPopup.classList.add('show');
+        playPopupMusic();
+      }
+
+      function goToFrame2() {
+        if (transitioned) return;
+        transitioned = true;
+        unlockAudio();
+        primePopupMusic();
+
+        // Keep Frame 1 and Phone1 visible. Reveal the reply automatically.
+        later(() => {
+          frame1Reply.classList.add('reveal');
+          replySpark.classList.add('play');
+          playSound(replySound, 0.82);
+        }, 180);
+
+        // Show popup after the automatic reply.
+        later(showPopup, 1540);
+      }
+
+      window.addEventListener('resize', fitStage, { passive:true });
+      window.addEventListener('orientationchange', fitStage, { passive:true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitStage, { passive:true });
+        window.visualViewport.addEventListener('scroll', fitStage, { passive:true });
+      }
+      window.addEventListener('pointerdown', unlockAudio, { once:true, passive:true });
+      window.addEventListener('keydown', unlockAudio, { once:true });
+
+
+      fitStage();
+      // Muted autoplay is permitted by most browsers and helps the last popup
+      // music start automatically when the visual sequence reaches it.
+      later(primePopupMusic, 120);
+      runFrame1();
+    })();
+  </script>
+</body>
+</html>
